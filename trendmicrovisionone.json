@@ -3322,7 +3322,7 @@
                 "input_file": "wheels/py3/pytmv1-0.10.0-py3-none-any.whl"
             },
             {
-                "module": "ssrf",
+                "module": "splunk_ssrf",
                 "input_file": "wheels/py3/splunk_ssrf-0.6.2-py3-none-any.whl"
             },
             {
@@ -3350,16 +3350,16 @@
                 "input_file": "wheels/py3/pytmv1-0.11.0-py3-none-any.whl"
             },
             {
-                "module": "ssrf",
+                "module": "splunk_ssrf",
                 "input_file": "wheels/py3/splunk_ssrf-0.6.2-py3-none-any.whl"
-            },
-            {
-                "module": "wasmtime",
-                "input_file": "wheels/py3/wasmtime-44.0.0-py3-none-manylinux1_x86_64.whl"
             },
             {
                 "module": "typing_extensions",
                 "input_file": "wheels/py3/typing_extensions-4.16.0-py3-none-any.whl"
+            },
+            {
+                "module": "wasmtime",
+                "input_file": "wheels/py3/wasmtime-44.0.0-py3-none-manylinux1_x86_64.whl"
             }
         ]
     },
@@ -3382,16 +3382,16 @@
                 "input_file": "wheels/py3/pytmv1-0.11.0-py3-none-any.whl"
             },
             {
-                "module": "ssrf",
+                "module": "splunk_ssrf",
                 "input_file": "wheels/py3/splunk_ssrf-0.6.2-py3-none-any.whl"
-            },
-            {
-                "module": "wasmtime",
-                "input_file": "wheels/py3/wasmtime-44.0.0-py3-none-manylinux1_x86_64.whl"
             },
             {
                 "module": "typing_extensions",
                 "input_file": "wheels/py3/typing_extensions-4.16.0-py3-none-any.whl"
+            },
+            {
+                "module": "wasmtime",
+                "input_file": "wheels/py3/wasmtime-44.0.0-py3-none-manylinux1_x86_64.whl"
             }
         ]
     }
