@@ -1,1 +1,3 @@
 pytmv1==0.11.0
+splunk-ssrf==0.6.2
+wasmtime==44.0.0

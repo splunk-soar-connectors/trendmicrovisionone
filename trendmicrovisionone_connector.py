@@ -23,6 +23,7 @@ from urllib.parse import quote
 
 import pytmv1
 import requests
+from ssrf import safe_config, safe_validate_url
 
 
 if TYPE_CHECKING:
@@ -60,6 +61,20 @@ from pytmv1 import (
 class RetVal(tuple):
     def __new__(cls, val1, val2=None):
         return tuple.__new__(RetVal, (val1, val2))
+
+
+class _ValidatedFileUrlSession(requests.Session):
+    """Validate each file URL request, including redirects, before dispatch."""
+
+    _ssrf_config = safe_config(allowed_schemes=["http", "https"])
+
+    def send(self, request, **kwargs):
+        try:
+            safe_validate_url(request.url, self._ssrf_config)
+        except Exception:
+            # Keep raw URLs and validation details out of SOAR action errors.
+            raise requests.exceptions.InvalidURL("File URL rejected by SSRF policy") from None
+        return super().send(request, **kwargs)
 
 
 class TrendMicroVisionOneConnector(BaseConnector):
@@ -1513,11 +1528,12 @@ class TrendMicroVisionOneConnector(BaseConnector):
         archive_password = param.get("archive_pass", "")
         arguments = param.get("arguments", "")
 
-        # Initialize Pytmv1
-        client = self._get_client()
+        # Validate the initial URL and every redirect before request dispatch.
+        with _ValidatedFileUrlSession() as session:
+            _file = session.get(file_url, allow_redirects=True, timeout=30)
 
-        # Get file contents
-        _file = requests.get(file_url, allow_redirects=True, timeout=30)
+        # Initialize Pytmv1 only after the URL has passed SSRF validation.
+        client = self._get_client()
 
         # Make rest call
         response = client.sandbox.submit_file(
