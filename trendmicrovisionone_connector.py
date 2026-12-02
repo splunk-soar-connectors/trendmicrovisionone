@@ -16,13 +16,16 @@
 # Python 3 Compatibility imports
 
 import json
+import socket
 import sys
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, Callable, Optional, TypeVar, Union
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit, urlunsplit
 
 import pytmv1
 import requests
+from requests.utils import select_proxy
+from ssrf import ResolutionContext, SafeHTTPError, SsrfAdapter, safe_config, safe_validate_url
 
 
 if TYPE_CHECKING:
@@ -60,6 +63,53 @@ from pytmv1 import (
 class RetVal(tuple):
     def __new__(cls, val1, val2=None):
         return tuple.__new__(RetVal, (val1, val2))
+
+
+class _PinnedFileUrlAdapter(SsrfAdapter):
+    """Pin HTTP proxy targets while retaining the original Host header."""
+
+    def request_url(self, request, proxies):
+        proxy = select_proxy(request.url, proxies)
+        context = getattr(request, "_ssrf_resolution_context", None)
+        parsed = urlsplit(request.url)
+        proxy_scheme = urlsplit(proxy).scheme.lower() if proxy else ""
+
+        # HTTP forward proxies resolve the authority in the absolute request
+        # URL, so give them the checked IP and keep the original Host header.
+        if proxy and not proxy_scheme.startswith("socks") and parsed.scheme.lower() == "http":
+            if not isinstance(context, ResolutionContext):
+                raise requests.exceptions.InvalidURL("File URL has no validated destination")
+            host = f"[{context.pinned_ip}]" if ":" in context.pinned_ip else context.pinned_ip
+            if context.original_port != 80:
+                host = f"{host}:{context.original_port}"
+            return urlunsplit((parsed.scheme, host, parsed.path or "/", parsed.query, ""))
+
+        return super().request_url(request, proxies)
+
+
+class _ValidatedFileUrlSession(requests.Session):
+    """Validate and pin each file URL request, including redirects."""
+
+    _ssrf_config = safe_config(allowed_schemes=["http", "https"])
+
+    def __init__(self):
+        super().__init__()
+        adapter = _PinnedFileUrlAdapter(config=self._ssrf_config, resolver=socket.getaddrinfo)
+        self.mount("https://", adapter)
+        self.mount("http://", adapter)
+
+    def send(self, request, **kwargs):
+        try:
+            safe_validate_url(request.url, self._ssrf_config)
+        except Exception:
+            # Keep raw URLs and validation details out of SOAR action errors.
+            raise requests.exceptions.InvalidURL("File URL rejected by SSRF policy") from None
+        try:
+            return super().send(request, **kwargs)
+        except SafeHTTPError:
+            # The transport adapter can reject a changed DNS answer after the
+            # initial URL check. Keep the public action error sanitized.
+            raise requests.exceptions.InvalidURL("File URL rejected by SSRF policy") from None
 
 
 class TrendMicroVisionOneConnector(BaseConnector):
@@ -1513,11 +1563,12 @@ class TrendMicroVisionOneConnector(BaseConnector):
         archive_password = param.get("archive_pass", "")
         arguments = param.get("arguments", "")
 
-        # Initialize Pytmv1
-        client = self._get_client()
+        # Validate the initial URL and every redirect before request dispatch.
+        with _ValidatedFileUrlSession() as session:
+            _file = session.get(file_url, allow_redirects=True, timeout=30)
 
-        # Get file contents
-        _file = requests.get(file_url, allow_redirects=True, timeout=30)
+        # Initialize Pytmv1 only after the URL has passed SSRF validation.
+        client = self._get_client()
 
         # Make rest call
         response = client.sandbox.submit_file(
