@@ -129,7 +129,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
     @staticmethod
     def _map_severity(severity_value: str) -> str:
         """Map Vision One severity to SOAR severity (high, medium, low)."""
-        return {"critical": "high", "high": "high", "medium": "medium", "low": "low"}.get(severity_value.lower(), "medium")
+        return {"critical": "high", "high": "high", "medium": "medium", "low": "low"}.get(
+            severity_value.lower(), "medium"
+        )
 
     def _get_client(self) -> pytmv1.Client:
         return pytmv1.init(self.app, self.api_key, self._base_url)
@@ -273,7 +275,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
         try:
             fields = json.loads(filter_str)
         except json.JSONDecodeError:
-            return action_result.set_status(phantom.APP_ERROR, "Invalid JSON provided for 'filter' parameter.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Invalid JSON provided for 'filter' parameter."
+            )
 
         # Choose QueryOp Enum based on user choice
         if query_op.lower() == "or":
@@ -295,7 +299,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
                 **fields,
             )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Error while fetching endpoint list: {e}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error while fetching endpoint list: {e}"
+            )
 
         # Add the response into the data section
         for item in endpoints:
@@ -324,12 +330,15 @@ class TrendMicroVisionOneConnector(BaseConnector):
         client = self._get_client()
 
         # Make rest call
-        response = client.endpoint.get_endpoint(endpoint_id=self._encode_path_component(endpoint_id))
+        response = client.endpoint.get_endpoint(
+            endpoint_id=self._encode_path_component(endpoint_id)
+        )
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
             self.debug_print("Something went wrong, please check endpoint_id.")
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error fetching endpoint details for {endpoint_id}. Result Code: {response.error}"
+                phantom.APP_ERROR,
+                f"Error fetching endpoint details for {endpoint_id}. Result Code: {response.error}",
             )
 
         endpoint_detail = self.unwrap(response.response).data.model_dump()
@@ -495,7 +504,11 @@ class TrendMicroVisionOneConnector(BaseConnector):
         if "act" in art_cef and hasattr(art_cef["act"], "value"):
             art_cef["act"] = art_cef["act"].value
         if "Severity" in art_cef:
-            severity_val = art_cef["Severity"].value if hasattr(art_cef["Severity"], "value") else art_cef["Severity"]
+            severity_val = (
+                art_cef["Severity"].value
+                if hasattr(art_cef["Severity"], "value")
+                else art_cef["Severity"]
+            )
             art_cef["Severity"] = self._map_severity(severity_val)
         if "sourceServiceName" in art_cef and hasattr(art_cef["sourceServiceName"], "value"):
             art_cef["sourceServiceName"] = art_cef["sourceServiceName"].value
@@ -579,7 +592,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
         try:
             response = requests.get(url, verify=False, timeout=30)  # nosemgrep
         except Exception as e:
-            raise RuntimeError("Encountered an error getting the existing container ID from Phantom.") from e
+            raise RuntimeError(
+                "Encountered an error getting the existing container ID from Phantom."
+            ) from e
 
         # return id or None
         container_data: dict[str, Any] = response.json()
@@ -588,7 +603,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
         # This direct access is okay because the values MUST exist otherwise the problem is out of scope.
         return container_data["data"][0]["id"]
 
-    def _get_existing_container_id_for_alert(self, alert: Union[SaeAlert, TiAlert]) -> Optional[int]:
+    def _get_existing_container_id_for_alert(
+        self, alert: Union[SaeAlert, TiAlert]
+    ) -> Optional[int]:
         """
         Fetch container ID if it exists.
         Args:
@@ -671,8 +688,12 @@ class TrendMicroVisionOneConnector(BaseConnector):
             Tuple[datetime, datetime]: start and end datetime.
         """
         # standard time frame for poll interval
-        default_end_time = datetime.fromtimestamp(int(datetime.utcnow().timestamp())).isoformat() + "Z"
-        start_time: str = param.get("starttime", self._state.get("last_ingestion_time", "2020-06-15T10:00:00Z"))
+        default_end_time = (
+            datetime.fromtimestamp(int(datetime.utcnow().timestamp())).isoformat() + "Z"
+        )
+        start_time: str = param.get(
+            "starttime", self._state.get("last_ingestion_time", "2020-06-15T10:00:00Z")
+        )
         end_time: str = param.get("endtime", default_end_time)
         return start_time, end_time
 
@@ -793,7 +814,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
             self.debug_print("Something went wrong, please check task_id.")
-            raise RuntimeError(f"Error fetching task status for task {task_id}. Result Code: {response.error}")
+            raise RuntimeError(
+                f"Error fetching task status for task {task_id}. Result Code: {response.error}"
+            )
         action_result.add_data(self.unwrap(response.response).model_dump())
 
         # Return success
@@ -1164,7 +1187,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
             self.debug_print("Something went wrong, please check block objects.")
-            raise RuntimeError(f"Error while removing object from exception list: {response.errors}")
+            raise RuntimeError(
+                f"Error while removing object from exception list: {response.errors}"
+            )
         rmv_excp_resp: pytmv1.MultiResp = self.unwrap(response.response)
 
         # Get total exception list count
@@ -1322,7 +1347,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
         client = self._get_client()
 
         # Make rest call
-        response = client.sandbox.get_submission_status(submit_id=self._encode_path_component(task_id))
+        response = client.sandbox.get_submission_status(
+            submit_id=self._encode_path_component(task_id)
+        )
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
             self.debug_print("Something went wrong, please check task_id.")
@@ -1476,7 +1503,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
             self.debug_print("Something went wrong, please check task_id.")
-            raise RuntimeError(f"Error fetching forensic file info for task {task_id}. Result Code: {response.error}")
+            raise RuntimeError(
+                f"Error fetching forensic file info for task {task_id}. Result Code: {response.error}"
+            )
         # Add the response into the data section
         action_result.add_data(resp_obj.model_dump())
 
@@ -1530,7 +1559,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
             self.debug_print("Something went wrong, please check file_url.")
-            raise RuntimeError(f"Error submitting file to sandbox for analysis. Result Code: {response.error}")
+            raise RuntimeError(
+                f"Error submitting file to sandbox for analysis. Result Code: {response.error}"
+            )
         sub_file_resp: pytmv1.SubmitFileToSandboxResp = self.unwrap(response.response)
         # Add the response into the data section
         action_result.add_data(sub_file_resp.model_dump())
@@ -1560,11 +1591,15 @@ class TrendMicroVisionOneConnector(BaseConnector):
         client = self._get_client()
 
         # Make rest call
-        response = client.note.create(alert_id=self._encode_path_component(workbench_id), note_content=content)
+        response = client.note.create(
+            alert_id=self._encode_path_component(workbench_id), note_content=content
+        )
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
             self.debug_print("Something went wrong, please check workbench_id and content.")
-            raise RuntimeError(f"Error adding note to workbench {workbench_id}. Result Code: {response.error}")
+            raise RuntimeError(
+                f"Error adding note to workbench {workbench_id}. Result Code: {response.error}"
+            )
 
         note_resp: pytmv1.AddAlertNoteResp = self.unwrap(response.response)
         # Add the response into the data section
@@ -1607,14 +1642,23 @@ class TrendMicroVisionOneConnector(BaseConnector):
         # Choose Investigation Enum
         inv_res = InvestigationResult[inv_result.upper()]
         # Make rest call
-        response = client.alert.update_status(alert_id=self._encode_path_component(workbench_id), status=sts, etag=if_match, inv_result=inv_res)
+        response = client.alert.update_status(
+            alert_id=self._encode_path_component(workbench_id),
+            status=sts,
+            etag=if_match,
+            inv_result=inv_res,
+        )
 
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
             self.debug_print("Something went wrong while updating alert status.")
-            raise RuntimeError(f"Error updating alert status for {workbench_id}. Result Code: {response.error}")
+            raise RuntimeError(
+                f"Error updating alert status for {workbench_id}. Result Code: {response.error}"
+            )
         # Add the response into the data section
-        action_result.add_data({"message": f"Successfully updated status for {workbench_id} to {status}."})
+        action_result.add_data(
+            {"message": f"Successfully updated status for {workbench_id} to {status}."}
+        )
 
         # Return success
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -1644,7 +1688,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
             self.debug_print("Something went wrong, please check workbench_id.")
-            raise RuntimeError(f"Error fetching alert details for {workbench_id}. Result Code: {response.error}")
+            raise RuntimeError(
+                f"Error fetching alert details for {workbench_id}. Result Code: {response.error}"
+            )
 
         etag = self.unwrap(response.response).etag
         alert = self.unwrap(response.response).data.model_dump()
@@ -1951,7 +1997,9 @@ class TrendMicroVisionOneConnector(BaseConnector):
 
         sandbox_suspicious_list_resp: list[dict[str, Any]] = []
         # Make rest call
-        response = client.sandbox.list_suspicious(submit_id=self._encode_path_component(submit_id), poll=poll, poll_time_sec=poll_time_sec)
+        response = client.sandbox.list_suspicious(
+            submit_id=self._encode_path_component(submit_id), poll=poll, poll_time_sec=poll_time_sec
+        )
         sus_list_resp: pytmv1.ListSandboxSuspiciousResp = self.unwrap(response.response)
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
@@ -2185,8 +2233,12 @@ class TrendMicroVisionOneConnector(BaseConnector):
         )
         # Check if an error occurred
         if self._is_pytmv1_error(response.result_code):
-            self.debug_print(f"Something went wrong, please check vault_id: {vault_id} and file_name: {file_name}.")
-            raise RuntimeError(f"Error submitting file to sandbox for analysis. Result Code: {response.error}")
+            self.debug_print(
+                f"Something went wrong, please check vault_id: {vault_id} and file_name: {file_name}."
+            )
+            raise RuntimeError(
+                f"Error submitting file to sandbox for analysis. Result Code: {response.error}"
+            )
 
         # Add the response into the data section
         action_result.add_data(self.unwrap(response.response).model_dump())
@@ -2283,7 +2335,9 @@ def main():
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=30)  # nosemgrep
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=30
+            )  # nosemgrep
             # the above requests to create artefacts only work with verify=False
             session_id = r2.cookies["sessionid"]
         except Exception as e:
