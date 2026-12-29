@@ -24,13 +24,13 @@ from urllib.parse import quote
 import pytmv1
 import requests
 
-
 if TYPE_CHECKING:
     from stubs import app as phantom
     from stubs.action_result import ActionResult
     from stubs.base_connector import BaseConnector
 else:
-    from phantom import app as phantom, vault
+    from phantom import app as phantom
+    from phantom import vault
     from phantom.action_result import ActionResult
     from phantom.base_connector import BaseConnector
     from phantom.vault import Vault
@@ -150,7 +150,7 @@ class TrendMicroVisionOneConnector(BaseConnector):
 
     @staticmethod
     def _get_ot_enum(obj_type: str) -> ObjectType:
-        if not obj_type.upper() in ObjectType.__members__:
+        if obj_type.upper() not in ObjectType.__members__:
             raise RuntimeError(f"Please check object type: {obj_type}")
         return ObjectType[obj_type.upper()]
 
