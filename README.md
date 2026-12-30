@@ -1,7 +1,7 @@
 # TrendAI Vision One for Splunk SOAR
 
 Publisher: TrendAI <br>
-Connector Version: 3.2.1 <br>
+Connector Version: 3.3.0 <br>
 Product Vendor: TrendAI <br>
 Product Name: VisionOne <br>
 Minimum Product Version: 6.3.0
