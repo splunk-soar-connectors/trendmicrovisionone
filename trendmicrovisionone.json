@@ -19,8 +19,8 @@
         }
     ],
     "license": "Copyright (c) Trend Micro, 2026",
-    "app_version": "3.3.0",
-    "utctime_updated": "2026-12-30T05:46:47.660552Z",
+    "app_version": "3.3.1",
+    "utctime_updated": "2026-12-31T04:30:35.280918Z",
     "package_name": "phantom_trendmicrovisionone",
     "main_module": "trendmicrovisionone_connector.py",
     "min_phantom_version": "7.0.0",
