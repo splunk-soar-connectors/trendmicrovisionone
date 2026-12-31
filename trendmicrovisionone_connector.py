@@ -1400,7 +1400,7 @@ class TrendMicroVisionOneConnector(BaseConnector):
         name = "Trend_Micro_Sandbox_Analysis_Report"
         file_name = f"{name}_{datetime.now(timezone.utc).replace(microsecond=0).strftime('%Y-%m-%d:%H:%M:%S')}.pdf"
 
-        results = Vault.create_attachment(
+        _results = Vault.create_attachment(
             data,
             self.get_container_id(),
             file_name,
@@ -2115,7 +2115,7 @@ class TrendMicroVisionOneConnector(BaseConnector):
         name = "Trend_Micro_Sandbox_Investigation_Package"
         file_name = f"{name}_{datetime.now(timezone.utc).replace(microsecond=0).strftime('%Y-%m-%d:%H:%M:%S')}.zip"
 
-        results = Vault.create_attachment(
+        _results = Vault.create_attachment(
             investigation_resp.content,
             self.get_container_id(),
             file_name,
