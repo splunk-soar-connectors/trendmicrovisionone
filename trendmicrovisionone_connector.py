@@ -1,4 +1,4 @@
-# File: trendmicrovisionone_connector.py
+# This source file is trendmicrovisionone_connector.py.
 
 # Copyright (c) Trend Micro, 2022-2026
 
@@ -570,7 +570,6 @@ class TrendMicroVisionOneConnector(BaseConnector):
             response = requests.get(url, verify=False, timeout=30)  # nosemgrep
         except Exception:
             return None
-        # return id or None
         if response.json().get("data", None):
             return response.json().get("data", None)[0].get("id", None)
         else:
@@ -596,7 +595,6 @@ class TrendMicroVisionOneConnector(BaseConnector):
                 "Encountered an error getting the existing container ID from Phantom."
             ) from e
 
-        # return id or None
         container_data: dict[str, Any] = response.json()
         if "data" not in container_data or len(container_data["data"]) == 0:
             return None

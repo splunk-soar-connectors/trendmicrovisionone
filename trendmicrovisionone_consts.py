@@ -1,4 +1,4 @@
-# File: trendmicrovisionone_consts.py
+# This source file is trendmicrovisionone_consts.py.
 
 # Copyright (c) Trend Micro, 2022-2026
 
